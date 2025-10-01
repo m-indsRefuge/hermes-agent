@@ -1,0 +1,54 @@
+# -------------------------
+# Python & Virtual Env
+# -------------------------
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pdb
+*.egg-info/
+*.egg
+*.log
+.venv/
+env/
+venv/
+ENV/
+pip-wheel-metadata/
+
+# -------------------------
+# Environment / Secrets
+# -------------------------
+# Never commit your local .env with secrets
+config/.env
+*.env
+!config/settings.example.env
+
+# -------------------------
+# Logs & Runtime Files
+# -------------------------
+logs/
+*.log
+*.pid
+*.lock
+
+# -------------------------
+# IDE / Editor Settings
+# -------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# -------------------------
+# OS Specific
+# -------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# -------------------------
+# Build / Packaging
+# -------------------------
+dist/
+build/
+*.spec
