@@ -37,7 +37,8 @@ class Settings(BaseSettings):
 
     # --- Config ---
     model_config = {
-        "env_file": str(Path.cwd() / ".env"),
+        # Keep runtime behavior aligned with README instructions.
+        "env_file": str(Path.cwd() / "config" / ".env"),
         "env_file_encoding": "utf-8",
         "extra": "ignore",  # ignore unexpected env vars
     }

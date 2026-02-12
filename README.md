@@ -17,9 +17,10 @@ It is designed for **security-first, read-only, memory-efficient operation** on 
 
 ### 1. Clone the repository
 
-powershell
-git clone <https://github.com/your-username/hermes-agent.git>
+```powershell
+git clone https://github.com/your-username/hermes-agent.git
 cd hermes-agent
+```
 
 ### 2. Create and activate virtual environment
 
@@ -47,7 +48,8 @@ cp config\settings.example.env config\.env
 Then edit `config\.env` to match your system paths, tokens, and preferences:
 
 * `ALLOWED_PATHS` → must include the SysLearn repo root (or other safe allowlist paths).
-* `SOCKET_PATH` → adjust for Windows (`\\.\pipe\hermes-agent`) or Unix domain sockets.
+* `HOST` / `PORT` → local TCP bind for development/service runtime (default `127.0.0.1:8000`).
+* `SOCKET_PATH` → reserved for future named pipe/UDS transport support.
 * `LOG_LEVEL` → set to `DEBUG` for development, `INFO` or `WARN` for production.
 * `TOKEN_TTL_SECONDS` → controls ephemeral token lifetime.
 
@@ -59,7 +61,7 @@ Then edit `config\.env` to match your system paths, tokens, and preferences:
 .\scripts\run-dev.ps1
 ```
 
-This starts Hermes-Agent via Uvicorn bound to a Windows named pipe (`\\.\pipe\hermes-agent`).
+This starts Hermes-Agent via Uvicorn on localhost TCP (`127.0.0.1:8000`) to match the current runtime configuration.
 
 ---
 
@@ -118,4 +120,3 @@ hermes-agent/
 * Only `config/settings.example.env` should be tracked and shared.
 * Each developer should create their own `.env` by copying the example.
 
-Do you want me to also **patch your `.gitignore`** so it’s guaranteed that `config/.env` is never committed, even by accident?
