@@ -1,11 +1,10 @@
 # src/hermes/api/files.py
 from fastapi import APIRouter, Depends, HTTPException, Query
-from typing import List, Optional
-from ..utils.safe_io import get_top_n_by_size, list_directory
+from typing import Optional
+from ..utils.safe_io import get_top_n_by_size
 from ..auth.token import decode_and_verify, TokenClaims
-from fastapi import Header, Request
+from fastapi import Header
 import asyncio
-from ..config.settings import settings
 
 router = APIRouter(prefix="/fs", tags=["filesystem"])
 
@@ -35,14 +34,21 @@ async def scan_top(
         raise HTTPException(
             status_code=403, detail="token does not allow listing/search"
         )
-    # ensure path within allowed paths per token
-    allowed = claims.allowed_paths
+    # ensure path is checked against token-scoped allowed roots
     # perform scan in threadpool to avoid blocking event loop
     loop = asyncio.get_event_loop()
     try:
-        res = await loop.run_in_executor(None, get_top_n_by_size, path, n, depth)
+        res = await loop.run_in_executor(
+            None,
+            lambda: get_top_n_by_size(
+                root=path,
+                n=n,
+                max_depth=depth,
+                allowed_roots=claims.allowed_paths,
+            ),
+        )
         return {"root": path, "results": res}
     except PermissionError as exc:
         raise HTTPException(status_code=403, detail=str(exc))
-    except Exception as exc:
+    except Exception:
         raise HTTPException(status_code=500, detail="scan failed")

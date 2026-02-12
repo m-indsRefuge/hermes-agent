@@ -2,7 +2,7 @@
 
 ## Core Design
 - Python + FastAPI MCP server
-- Localhost-only transport (UDS preferred, fallback TCP+TLS if needed)
+- Localhost-only transport (TCP on 127.0.0.1 in current runtime)
 - Read-only filesystem access (strict allowlist)
 - Ephemeral scoped tokens
 - Resource limits for 4GB RAM environment

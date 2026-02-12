@@ -2,7 +2,6 @@
 from pathlib import Path
 from typing import Iterable, Tuple, List, Dict, Optional, AsyncIterator
 import aiofiles
-import asyncio
 
 from ..config.settings import settings
 
@@ -66,14 +65,20 @@ def list_directory(path: str, depth: int = 1, max_entries: int = 100) -> List[Di
     return results
 
 
-def get_top_n_by_size(root: str, n: int = 10, max_depth: int = 3) -> List[Dict]:
+def get_top_n_by_size(
+    root: str,
+    n: int = 10,
+    max_depth: int = 3,
+    allowed_roots: Optional[Iterable[str]] = None,
+) -> List[Dict]:
     """Return top-n largest files and directories (by aggregated size).
     This function avoids reading file contents and uses os.stat to compute sizes.
     Directory size is the sum of contained files (walked up to max_depth).
     Memory-efficient: yields results after computing sizes; does not load files.
     """
     resolved = canonicalize_path(root)
-    if not is_under_allowed_roots(resolved, settings.ALLOWED_PATHS):
+    roots = list(allowed_roots) if allowed_roots is not None else settings.ALLOWED_PATHS
+    if not is_under_allowed_roots(resolved, roots):
         raise PermissionError("path not under allowed roots")
 
     size_map: Dict[str, int] = {}

@@ -4,14 +4,12 @@ from fastapi.responses import JSONResponse, PlainTextResponse
 from fastapi.middleware.cors import CORSMiddleware
 from loguru import logger
 from starlette.middleware.base import BaseHTTPMiddleware
-from prometheus_client import generate_latest, CollectorRegistry, CONTENT_TYPE_LATEST
-from prometheus_client import Counter, Gauge
+from prometheus_client import generate_latest, CONTENT_TYPE_LATEST
+from prometheus_client import Counter
 import uvicorn
 from .config.settings import settings
 from .api import system, files
 import time
-import os
-import json
 
 app = FastAPI(title=settings.APP_NAME, version="0.1.0")
 
@@ -21,7 +19,6 @@ logger.add(lambda msg: print(msg, end=""), level=settings.LOG_LEVEL)
 
 REQUEST_COUNTER = Counter("hermes_requests_total", "Total requests")
 BYTES_SERVED = Counter("hermes_bytes_served_total", "Total bytes served")
-ACTIVE_READS = Gauge("hermes_active_reads", "Active concurrent file reads")
 
 # register routers
 app.include_router(system.router)
@@ -53,12 +50,16 @@ async def metrics():
 class TimingMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
         start = time.time()
-        try:
-            response = await call_next(request)
-            return response
-        finally:
-            elapsed = time.time() - start
-            logger.info(f"{request.method} {request.url} completed in {elapsed:.3f}s")
+        REQUEST_COUNTER.inc()
+        response = await call_next(request)
+
+        content_length = response.headers.get("content-length")
+        if content_length and content_length.isdigit():
+            BYTES_SERVED.inc(int(content_length))
+
+        elapsed = time.time() - start
+        logger.info(f"{request.method} {request.url} completed in {elapsed:.3f}s")
+        return response
 
 
 app.add_middleware(TimingMiddleware)
